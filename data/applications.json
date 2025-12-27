@@ -1,0 +1,16 @@
+{
+  "APP-1765657625": {
+    "application_id": "APP-1765657625",
+    "student_id": "STU-5657537",
+    "job_id": "JOB-1765657475",
+    "student_name": "suff",
+    "student_email": "abc123@gmail.com",
+    "cover_letter": "nothing",
+    "applied_date": "2025-12-14T01:57:05.457355",
+    "status": "accepted",
+    "ai_score": 47.61,
+    "recruiter_notes": "",
+    "assessment_score": 0,
+    "updated_date": "2025-12-14T01:58:37.421597"
+  }
+}

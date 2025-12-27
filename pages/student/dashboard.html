@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - AI Smart Hiring</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <link rel="stylesheet" href="../../css/animations.css">
+    <link rel="stylesheet" href="../../css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="dashboard-header">
+        <div class="container">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div class="logo">
+                    <i class="fas fa-robot"></i>
+                    <h2>AI Smart Hiring</h2>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span id="studentNameDisplay"></span>
+                    <button class="btn-secondary" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dashboard-container">
+        <div class="sidebar">
+            <ul class="sidebar-nav">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="jobs.html"><i class="fas fa-briefcase"></i> Browse Jobs</a></li>
+                <li><a href="#" onclick="loadProfile()"><i class="fas fa-user"></i> My Profile</a></li>
+                <li><a href="#" onclick="loadApplications()"><i class="fas fa-file-alt"></i> My Applications</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div id="dashboardContent">
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Welcome, <span id="welcomeName"></span></h2>
+                    </div>
+                    <p>Your Student ID: <strong id="studentIdDisplay"></strong></p>
+                    <p>Track your applications, browse jobs, and let AI help you find the perfect match!</p>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Application Statistics</h2>
+                    </div>
+                    <div id="statsContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                        <!-- Stats will be loaded here -->
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recent Applications</h2>
+                    </div>
+                    <div class="table-container">
+                        <table id="applicationsTable">
+                            <thead>
+                                <tr>
+                                    <th>Job Title</th>
+                                    <th>Company</th>
+                                    <th>Applied Date</th>
+                                    <th>AI Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Applications will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h2 class="card-title">Recommended Jobs</h2>
+                    </div>
+                    <div id="recommendedJobs">
+                        <!-- Recommended jobs will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <div id="profileContent" style="display: none;">
+                <!-- Profile content will be loaded here -->
+            </div>
+
+            <div id="applicationsContent" style="display: none;">
+                <!-- Applications content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../../js/auth.js"></script>
+    <script>
+        // Check authentication on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            if (!checkAuth()) return;
+            
+            // Load user data
+            loadUserProfile();
+            loadDashboardData();
+            
+            // Set up navigation
+            setupNavigation();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const data = await apiCall('/user/profile');
+                
+                if (data.success) {
+                    const profile = data.profile;
+                    document.getElementById('studentNameDisplay').textContent = profile.name;
+                    document.getElementById('welcomeName').textContent = profile.name;
+                    document.getElementById('studentIdDisplay').textContent = profile.student_id;
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        async function loadDashboardData() {
+            // Load stats
+            await loadStats();
+            
+            // Load recent applications
+            await loadRecentApplications();
+            
+            // Load recommended jobs
+            await loadRecommendedJobs();
+        }
+
+        async function loadStats() {
+            try {
+                const data = await apiCall('/user/profile');
+                
+                if (data.success && data.applications) {
+                    const applications = data.applications;
+                    const stats = {
+                        total: applications.length,
+                        pending: applications.filter(app => app.status === 'pending').length,
+                        approved: applications.filter(app => app.status === 'approved').length,
+                        rejected: applications.filter(app => app.status === 'rejected').length
+                    };
+                    
+                    const statsContainer = document.getElementById('statsContainer');
+                    statsContainer.innerHTML = `
+                        <div style="text-align: center; padding: 1rem; background: #f0f9ff; border-radius: 0.5rem;">
+                            <div style="font-size: 2rem; font-weight: bold; color: var(--primary-color);">${stats.total}</div>
+                            <div>Total Applications</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #fef3c7; border-radius: 0.5rem;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #f59e0b;">${stats.pending}</div>
+                            <div>Pending</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #d1fae5; border-radius: 0.5rem;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #10b981;">${stats.approved}</div>
+                            <div>Approved</div>
+                        </div>
+                        <div style="text-align: center; padding: 1rem; background: #fee2e2; border-radius: 0.5rem;">
+                            <div style="font-size: 2rem; font-weight: bold; color: #ef4444;">${stats.rejected}</div>
+                            <div>Rejected</div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadRecentApplications() {
+            try {
+                const data = await apiCall('/user/profile');
+                
+                if (data.success && data.applications) {
+                    const applications = data.applications.slice(0, 5); // Get only 5 most recent
+                    const tableBody = document.querySelector('#applicationsTable tbody');
+                    
+                    if (applications.length === 0) {
+                        tableBody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No applications yet</td></tr>';
+                        return;
+                    }
+                    
+                    tableBody.innerHTML = applications.map(app => {
+                        return `
+                            <tr>
+                                <td>${app.job_title || 'N/A'}</td>
+                                <td>${app.company_name || 'N/A'}</td>
+                                <td>${formatDate(app.applied_date)}</td>
+                                <td>
+                                    <span class="${getAIScoreClass(app.ai_score || 0)}">
+                                        <i class="fas fa-brain"></i> ${app.ai_score || 'N/A'}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="${getStatusClass(app.status)}">
+                                        ${app.status || 'pending'}
+                                    </span>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+            }
+        }
+
+        async function loadRecommendedJobs() {
+            try {
+                const data = await apiCall('/student/jobs');
+                
+                if (data.success && data.jobs) {
+                    const jobs = Object.values(data.jobs).slice(0, 3); // Get 3 jobs
+                    const container = document.getElementById('recommendedJobs');
+                    
+                    if (jobs.length === 0) {
+                        container.innerHTML = '<p>No jobs available at the moment.</p>';
+                        return;
+                    }
+                    
+                    container.innerHTML = jobs.map(job => {
+                        return `
+                            <div class="card" style="margin-bottom: 1rem;">
+                                <h3>${job.title}</h3>
+                                <p><i class="fas fa-building"></i> ${job.company_name}</p>
+                                <p><i class="fas fa-map-marker-alt"></i> ${job.location}</p>
+                                <p><i class="fas fa-money-bill-wave"></i> ${job.salary_range}</p>
+                                <button class="btn-primary" onclick="viewJobDetails('${job.job_id}')">
+                                    View Details
+                                </button>
+                            </div>
+                        `;
+                    }).join('');
+                }
+            } catch (error) {
+                console.error('Error loading jobs:', error);
+            }
+        }
+
+        function setupNavigation() {
+            // Add click handlers to navigation links
+            const links = document.querySelectorAll('.sidebar-nav a');
+            links.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    // Remove active class from all links
+                    links.forEach(l => l.classList.remove('active'));
+                    
+                    // Add active class to clicked link
+                    this.classList.add('active');
+                    
+                    // Handle navigation
+                    const target = this.getAttribute('href');
+                    if (target === 'dashboard.html') {
+                        showDashboard();
+                    } else if (target === 'jobs.html') {
+                        window.location.href = 'jobs.html';
+                    }
+                });
+            });
+        }
+
+        function showDashboard() {
+            document.getElementById('dashboardContent').style.display = 'block';
+            document.getElementById('profileContent').style.display = 'none';
+            document.getElementById('applicationsContent').style.display = 'none';
+            loadDashboardData();
+        }
+
+        async function loadProfile() {
+            document.getElementById('dashboardContent').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'block';
+            document.getElementById('applicationsContent').style.display = 'none';
+            
+            try {
+                const data = await apiCall('/user/profile');
+                
+                if (data.success) {
+                    const profile = data.profile;
+                    const container = document.getElementById('profileContent');
+                    
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">My Profile</h2>
+                                <button class="btn-secondary" onclick="editProfile()">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+                                <div>
+                                    <div style="background: #f3f4f6; padding: 2rem; border-radius: 0.5rem; text-align: center;">
+                                        <div style="font-size: 3rem; margin-bottom: 1rem;">
+                                            <i class="fas fa-user-graduate"></i>
+                                        </div>
+                                        <h3>${profile.name}</h3>
+                                        <p>${profile.student_id}</p>
+                                    </div>
+                                </div>
+                                <div>
+                                    <div style="margin-bottom: 1.5rem;">
+                                        <h4>Contact Information</h4>
+                                        <p><i class="fas fa-envelope"></i> ${profile.email}</p>
+                                        <p><i class="fas fa-phone"></i> ${profile.phone}</p>
+                                    </div>
+                                    <div style="margin-bottom: 1.5rem;">
+                                        <h4>Education</h4>
+                                        <p>${profile.education}</p>
+                                    </div>
+                                    <div style="margin-bottom: 1.5rem;">
+                                        <h4>Skills</h4>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 0.5rem;">
+                                            ${profile.skills.map(skill => 
+                                                `<span style="background: #e0f2fe; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem;">
+                                                    ${skill.trim()}
+                                                </span>`
+                                            ).join('')}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <h4>Experience</h4>
+                                        <p>${profile.experience} years</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        async function loadApplications() {
+            document.getElementById('dashboardContent').style.display = 'none';
+            document.getElementById('profileContent').style.display = 'none';
+            document.getElementById('applicationsContent').style.display = 'block';
+            
+            try {
+                const data = await apiCall('/user/profile');
+                
+                if (data.success && data.applications) {
+                    const container = document.getElementById('applicationsContent');
+                    
+                    if (data.applications.length === 0) {
+                        container.innerHTML = `
+                            <div class="card">
+                                <div style="text-align: center; padding: 3rem;">
+                                    <i class="fas fa-file-alt" style="font-size: 3rem; color: var(--gray-color); margin-bottom: 1rem;"></i>
+                                    <h3>No Applications Yet</h3>
+                                    <p>Browse jobs and apply to see your applications here.</p>
+                                    <button class="btn-primary" onclick="window.location.href='jobs.html'">
+                                        Browse Jobs
+                                    </button>
+                                </div>
+                            </div>
+                        `;
+                        return;
+                    }
+                    
+                    container.innerHTML = `
+                        <div class="card">
+                            <div class="card-header">
+                                <h2 class="card-title">My Applications</h2>
+                            </div>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Job Title</th>
+                                            <th>Company</th>
+                                            <th>Applied Date</th>
+                                            <th>AI Score</th>
+                                            <th>Status</th>
+                                            <th>Notes</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${data.applications.map(app => `
+                                            <tr>
+                                                <td>${app.job_title || 'N/A'}</td>
+                                                <td>${app.company_name || 'N/A'}</td>
+                                                <td>${formatDate(app.applied_date)}</td>
+                                                <td>
+                                                    <span class="${getAIScoreClass(app.ai_score || 0)}">
+                                                        <i class="fas fa-brain"></i> ${app.ai_score || 'N/A'}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span class="${getStatusClass(app.status)}">
+                                                        ${app.status || 'pending'}
+                                                    </span>
+                                                </td>
+                                                <td>${app.recruiter_notes || '-'}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error loading applications:', error);
+            }
+        }
+
+        function viewJobDetails(jobId) {
+            window.location.href = `job-details.html?id=${jobId}`;
+        }
+
+        function editProfile() {
+            alert('Profile editing feature coming soon!');
+        }
+    </script>
+    <script src="js/enhanced.js"></script>
+</body>
+</html>

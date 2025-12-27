@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Smart Hiring System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/animations.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <h1>AI Smart Hiring</h1>
+            </div>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a href="#about">About</a>
+                <a href="#features">Features</a>
+                <button class="btn-secondary" onclick="showAuthModal()">Get Started</button>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <section id="home" class="hero">
+            <div class="container">
+                <div class="hero-content">
+                    <h2>Revolutionizing Recruitment with AI</h2>
+                    <p>An intelligent hiring platform that connects talented students with top recruiters using advanced machine learning algorithms.</p>
+                    <div class="hero-buttons">
+                        <button class="btn-primary" onclick="showStudentRegister()">
+                            <i class="fas fa-user-graduate"></i> I'm a Student
+                        </button>
+                        <button class="btn-secondary" onclick="showRecruiterRegister()">
+                            <i class="fas fa-briefcase"></i> I'm a Recruiter
+                        </button>
+                    </div>
+                </div>
+                <div class="hero-image">
+                    <img src="https://cdn.pixabay.com/photo/2018/09/27/09/22/artificial-intelligence-3706562_1280.jpg" alt="AI Recruitment">
+                </div>
+            </div>
+        </section>
+
+        <section id="features" class="features">
+            <div class="container">
+                <h2>Key Features</h2>
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-brain"></i>
+                        <h3>AI-Powered Screening</h3>
+                        <p>Our ML model analyzes candidate profiles and predicts suitability scores for better hiring decisions.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-id-card"></i>
+                        <h3>Smart Profiles</h3>
+                        <p>Unique ID generation for students and recruiters with secure authentication system.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>Real-time Analytics</h3>
+                        <p>Track application status, view AI scores, and monitor hiring metrics in real-time.</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-shield-alt"></i>
+                        <h3>Secure & Private</h3>
+                        <p>SHA-256 password hashing and secure session management protect your data.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="about" class="about">
+            <div class="container">
+                <h2>How It Works</h2>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <h3>Register</h3>
+                        <p>Sign up as a student or recruiter. Get your unique ID immediately.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <h3>Explore</h3>
+                        <p>Students browse jobs, recruiters post opportunities.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <h3>Apply & Screen</h3>
+                        <p>Students apply, AI calculates suitability scores for recruiters.</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">4</div>
+                        <h3>Hire Smart</h3>
+                        <p>Recruiters review AI-ranked candidates and make data-driven decisions.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <div class="auth-tabs">
+                <button class="tab-btn active" onclick="showTab('student')">Student</button>
+                <button class="tab-btn" onclick="showTab('recruiter')">Recruiter</button>
+            </div>
+            
+            <div id="studentAuth" class="auth-form">
+                <h3>Student Authentication</h3>
+                <div class="form-group">
+                    <label for="studentId">Student ID</label>
+                    <input type="text" id="studentId" placeholder="Enter your STU-XXXXXXX ID">
+                </div>
+                <div class="form-group">
+                    <label for="studentPassword">Password</label>
+                    <input type="password" id="studentPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn-primary" onclick="studentLogin()">Login</button>
+                <p class="auth-switch">Don't have an account? <a href="#" onclick="showStudentRegister()">Register here</a></p>
+            </div>
+            
+            <div id="recruiterAuth" class="auth-form" style="display: none;">
+                <h3>Recruiter Authentication</h3>
+                <div class="form-group">
+                    <label for="recruiterId">Recruiter ID</label>
+                    <input type="text" id="recruiterId" placeholder="Enter your REC-XXXXXXX ID">
+                </div>
+                <div class="form-group">
+                    <label for="recruiterPassword">Password</label>
+                    <input type="password" id="recruiterPassword" placeholder="Enter your password">
+                </div>
+                <button class="btn-primary" onclick="recruiterLogin()">Login</button>
+                <p class="auth-switch">Don't have an account? <a href="#" onclick="showRecruiterRegister()">Register here</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Registration Modals -->
+    <div id="studentRegisterModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Student Registration</h3>
+            <form id="studentRegisterForm">
+                <div class="form-group">
+                    <label for="studentName">Full Name *</label>
+                    <input type="text" id="studentName" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentEmail">Email *</label>
+                    <input type="email" id="studentEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentPhone">Phone Number *</label>
+                    <input type="tel" id="studentPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentPasswordReg">Password *</label>
+                    <input type="password" id="studentPasswordReg" required>
+                </div>
+                <div class="form-group">
+                    <label for="studentEducation">Highest Education *</label>
+                    <select id="studentEducation" required>
+                        <option value="">Select Education</option>
+                        <option value="high_school">High School</option>
+                        <option value="diploma">Diploma</option>
+                        <option value="bachelor">Bachelor's Degree</option>
+                        <option value="master">Master's Degree</option>
+                        <option value="phd">PhD</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="studentSkills">Skills (comma separated) *</label>
+                    <input type="text" id="studentSkills" placeholder="Python, JavaScript, React, etc." required>
+                </div>
+                <div class="form-group">
+                    <label for="studentExperience">Years of Experience *</label>
+                    <input type="number" id="studentExperience" min="0" max="50" required>
+                </div>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="recruiterRegisterModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            <h3>Recruiter Registration</h3>
+            <form id="recruiterRegisterForm">
+                <div class="form-group">
+                    <label for="companyName">Company Name *</label>
+                    <input type="text" id="companyName" required>
+                </div>
+                <div class="form-group">
+                    <label for="recruiterEmail">Email *</label>
+                    <input type="email" id="recruiterEmail" required>
+                </div>
+                <div class="form-group">
+                    <label for="contactPerson">Contact Person *</label>
+                    <input type="text" id="contactPerson" required>
+                </div>
+                <div class="form-group">
+                    <label for="recruiterPhone">Phone Number *</label>
+                    <input type="tel" id="recruiterPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="recruiterPasswordReg">Password *</label>
+                    <input type="password" id="recruiterPasswordReg" required>
+                </div>
+                <div class="form-group">
+                    <label for="industry">Industry *</label>
+                    <input type="text" id="industry" placeholder="IT, Healthcare, Finance, etc." required>
+                </div>
+                <button type="submit" class="btn-primary">Register</button>
+            </form>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 AI Smart Hiring System. All rights reserved.</p>
+            <p>Academic Project | Built with Flask & AI/ML</p>
+        </div>
+    </footer>
+
+    <script src="js/auth.js"></script>
+    <script>
+        // Modal functionality
+        function showAuthModal() {
+            document.getElementById('authModal').style.display = 'block';
+        }
+
+        function closeModal() {
+            document.getElementById('authModal').style.display = 'none';
+            document.getElementById('studentRegisterModal').style.display = 'none';
+            document.getElementById('recruiterRegisterModal').style.display = 'none';
+        }
+
+        function showTab(tabName) {
+            const studentAuth = document.getElementById('studentAuth');
+            const recruiterAuth = document.getElementById('recruiterAuth');
+            const tabs = document.querySelectorAll('.tab-btn');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            
+            if (tabName === 'student') {
+                studentAuth.style.display = 'block';
+                recruiterAuth.style.display = 'none';
+                tabs[0].classList.add('active');
+            } else {
+                studentAuth.style.display = 'none';
+                recruiterAuth.style.display = 'block';
+                tabs[1].classList.add('active');
+            }
+        }
+
+        function showStudentRegister() {
+            closeModal();
+            document.getElementById('studentRegisterModal').style.display = 'block';
+        }
+
+        function showRecruiterRegister() {
+            closeModal();
+            document.getElementById('recruiterRegisterModal').style.display = 'block';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modals = document.querySelectorAll('.modal');
+            modals.forEach(modal => {
+                if (event.target === modal) {
+                    modal.style.display = 'none';
+                }
+            });
+        }
+
+        // Form submissions
+        document.getElementById('studentRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            studentRegister();
+        });
+
+        document.getElementById('recruiterRegisterForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            recruiterRegister();
+        });
+    </script>
+    <script src="js/enhanced.js"></script>
+</body>
+</html>

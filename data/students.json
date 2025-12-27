@@ -1,0 +1,30 @@
+{
+  "STU-5655917": {
+    "student_id": "STU-5655917",
+    "name": "Sufiyan Ahmed S A",
+    "email": "abc123@gmail.com",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "phone": "1234567891",
+    "education": "high_school",
+    "skills": [
+      "python"
+    ],
+    "experience": 0,
+    "registration_date": "2025-12-14T01:28:37.095112"
+  },
+  "STU-5657537": {
+    "student_id": "STU-5657537",
+    "name": "suff",
+    "email": "abc123@gmail.com",
+    "password": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+    "phone": "1234567895",
+    "education": "diploma",
+    "skills": [
+      "python",
+      " java",
+      "html"
+    ],
+    "experience": 0,
+    "registration_date": "2025-12-14T01:55:37.416652"
+  }
+}
